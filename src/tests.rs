@@ -115,6 +115,33 @@ fn template_parse_error_is_error() {
 }
 
 #[test]
+fn an_error_has_a_kind_and_a_line_and_not_a_value() {
+    let p = TemplateTransform::new("{}");
+    for (template, want) in [
+        (
+            "\n{{ 86421357 // n }}",
+            "template render: invalid operation in line 2",
+        ),
+        (
+            "{{ 'in-the-text' | in_the_text }}",
+            "template render: unknown filter in line 1",
+        ),
+        (
+            "{% include 'in-the-text' %}",
+            "template render: template not found in line 1",
+        ),
+        (
+            "{% in_the_text %}",
+            "template parse: syntax error in line 1",
+        ),
+    ] {
+        let msg =
+            error_msg(p.transform_result(&ctx(), &json!({"n": 0}), &json!({"template": template})));
+        assert_eq!(msg, want, "{template}");
+    }
+}
+
+#[test]
 fn phase_arguments_skips_result_phase() {
     let p = TemplateTransform::new("{}");
     let cfg = json!({ "template": "{{ a }}", "phase": "arguments" });

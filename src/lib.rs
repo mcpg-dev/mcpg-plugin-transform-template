@@ -176,12 +176,21 @@ impl SyncTransform for TemplateTransform {
 fn render(template: &str, context: &Value) -> Result<String, String> {
     let mut env = minijinja::Environment::new();
     env.add_template(TEMPLATE_NAME, template)
-        .map_err(|e| format!("template parse: {e}"))?;
+        .map_err(|e| failure("template parse", &e))?;
     let tmpl = env
         .get_template(TEMPLATE_NAME)
-        .map_err(|e| format!("template load: {e}"))?;
+        .map_err(|e| failure("template load", &e))?;
     tmpl.render(context)
-        .map_err(|e| format!("template render: {e}"))
+        .map_err(|e| failure("template render", &e))
+}
+
+/// The kind of the error and its line. The library's detail can hold a value
+/// of the template, and the caller of a tool reads this message.
+fn failure(step: &str, error: &minijinja::Error) -> String {
+    match error.line() {
+        Some(line) => format!("{step}: {} in line {line}", error.kind()),
+        None => format!("{step}: {}", error.kind()),
+    }
 }
 
 // cdylib export — gated so a plain workspace build emits only the rlib (no

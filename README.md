@@ -41,7 +41,9 @@ plugins:
 In the global chain the pre-dispatch value is the tool's `arguments` object and
 the post-dispatch value is the serialised tool result — `content`, optional
 `structuredContent`, `isError` — so a `phase: result` template renders against
-that envelope unless a pointer narrows it to the payload first.
+that envelope unless a pointer narrows it to the payload first. Where a text
+block of `content` is a JSON copy of `structuredContent`, the gateway gives it
+the rendered value too. Other text stays as it is.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -102,9 +104,10 @@ failing the whole render, but it also means a typo in a field name yields a
 silently empty slot — check rendered output when you first wire a template up.
 
 A template parse error, a `pointer` that does not resolve, an unknown config
-key, and an over-budget render are all transform errors. In the global chain an
-error is logged as a warning and the last good value is carried forward; in a
-pipeline `plugin_transform` step the same error fails the step.
+key, and an over-budget render are all transform errors. An error of the
+template has its kind and the line, and does not quote the template. In the
+global chain an error is logged as a warning and the last good value is carried
+forward; in a pipeline `plugin_transform` step the same error fails the step.
 
 ## Observability
 Every application through the global chain increments
